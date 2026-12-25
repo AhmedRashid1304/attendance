@@ -16,11 +16,8 @@ header{position:sticky;top:0;z-index:5;background:#1b2a41;color:#fff;padding:10p
 .hd img{width:38px;height:38px;border-radius:8px;background:#fff}
 .hd h1{font-size:18px;margin:0;flex:1}
 .hd small{display:block;font-size:13px;font-weight:normal;opacity:.85}
-#net{font-size:12px;padding:4px 8px;border-radius:12px;background:#2e7d32;white-space:nowrap}
-#net.off{background:#c62828}#net.wait{background:#ef6c00}
-.kp{display:flex;gap:6px;margin-top:8px}
-.kp div{flex:1;background:#ffffff1f;border-radius:8px;padding:5px 2px;text-align:center;font-size:11px}
-.kp b{display:block;font-size:19px}
+#net{width:14px;height:14px;border-radius:50%;background:#43a047;box-shadow:0 0 0 2px #ffffff55;flex:none}
+#net.off{background:#e53935}
 #q{width:100%;margin-top:8px;padding:9px 12px;border-radius:10px;border:0;font-size:15px}
 main{padding:8px 10px 80px}
 h2{font-size:14px;margin:14px 4px 6px;color:#555}
@@ -30,11 +27,9 @@ h2{font-size:14px;margin:14px 4px 6px;color:#555}
 .ck{width:58px;border:0;background:transparent;font-size:28px;cursor:pointer;color:#b0bec5}
 .ex{width:78px;border:0;background:#fff8e1;color:#7a5d00;font-size:13px;font-weight:700;cursor:pointer;border-right:1px solid #eee}
 .row.P{background:#e8f5e9;border-right-color:#2e7d32}.row.P .ck{color:#2e7d32}
-.row.L{background:#f4f8d0;border-right-color:#9e9d24}.row.L .ck{color:#827717}
 .row.E{background:#fff59d;border-right-color:#f9a825}.row.E .ex{background:#f9a825;color:#000}
-.row.A{background:#ffebee;border-right-color:#c62828}
 .st{font-size:12px;font-weight:700;margin-top:3px}
-.row.P .st{color:#1b5e20}.row.L .st{color:#6b6b00}.row.E .st{color:#7a5d00}.row.A .st{color:#b71c1c}
+.row.P .st{color:#1b5e20}
 .msg{background:#fff;border-radius:12px;padding:18px;text-align:center;color:#555;line-height:1.8}
 .msg input{width:100%;padding:11px;font-size:16px;border:1px solid #ccc;border-radius:10px;margin:8px 0}
 .btn{background:#1b2a41;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer}
@@ -46,9 +41,8 @@ h2{font-size:14px;margin:14px 4px 6px;color:#555}
 </head>
 <body>
 <header>
-  <div class="hd"><img src="icon-192.png" alt=""><h1>حضور العمال<small id="dt"></small></h1><span id="net">…</span></div>
-  <div class="kp" id="kp"></div>
-  <input id="q" placeholder="🔍 بحث بالاسم" oninput="draw()">
+  <div class="hd"><img src="icon-192.png" alt=""><h1>حضور العمال<small id="dt"></small></h1><span id="net"></span></div>
+  <input id="q" placeholder="🔍 البحث بالاسم" oninput="draw()">
 </header>
 <main id="app"></main>
 <div id="toast"></div>
@@ -68,11 +62,10 @@ function rid() { return Date.now().toString(36) + Math.random().toString(36).sli
 function roll() { var d = today(); if (DAY.d !== d) { DAY = {d: d, s: {}}; ls('att_day', DAY); } }
 function code(id) {
   var x = DAY.s[id];
-  if (x && x.st === 'حاضر') return x.t > LATE ? 'L' : 'P';
+  if (x && x.st === 'حاضر') return 'P';
   if (x && x.st === 'غياب بإذن') return 'E';
-  return now() >= ABS ? 'A' : '';
+  return '';
 }
-var LAB = {P: 'حاضر', L: 'حاضر بعد 9:30', E: 'غياب بإذن', A: 'غياب بدون إذن', '': 'لسه ما اتسجّل'};
 function setSt(id, st) {
   roll();
   var r = {rid: rid(), d: DAY.d, id: id, st: st, t: st === 'حاضر' ? now() : '', ts: Date.now(), by: BY};
@@ -82,51 +75,40 @@ function setSt(id, st) {
 function nameOf(id) { var w = W.filter(function (x) { return x.id === id; })[0]; return w ? w.name : ''; }
 function tap(id) {
   var x = DAY.s[id] || {};
-  if (x.st === 'حاضر') { if (confirm('إلغاء حضور ' + nameOf(id) + '؟')) setSt(id, ''); return; }
-  if (x.st === 'غياب بإذن' && !confirm(nameOf(id) + ' مسجّل غياب بإذن. تحوّلو حاضر؟')) return;
+  if (x.st === 'حاضر') { if (confirm('هل تريد إلغاء حضور ' + nameOf(id) + '؟')) setSt(id, ''); return; }
+  if (x.st === 'غياب بإذن' && !confirm(nameOf(id) + ' مسجَّل غائبًا بإذن. هل تريد تسجيله حاضرًا؟')) return;
   setSt(id, 'حاضر'); toast('✓ ' + nameOf(id) + ' – ' + now());
 }
 function permit(id) {
   var x = DAY.s[id] || {};
-  if (x.st === 'غياب بإذن') { if (confirm('إلغاء غياب بإذن لـ ' + nameOf(id) + '؟')) setSt(id, ''); return; }
-  if (x.st === 'حاضر' && !confirm(nameOf(id) + ' مسجّل حاضر. تحوّلو غياب بإذن؟')) return;
+  if (x.st === 'غياب بإذن') { if (confirm('هل تريد إلغاء الغياب بإذن لـ ' + nameOf(id) + '؟')) setSt(id, ''); return; }
+  if (x.st === 'حاضر' && !confirm(nameOf(id) + ' مسجَّل حاضرًا. هل تريد تسجيله غائبًا بإذن؟')) return;
   setSt(id, 'غياب بإذن'); toast(nameOf(id) + ' – غياب بإذن');
 }
 function netBadge() {
-  var e = document.getElementById('net');
-  if (!online) { e.className = 'off'; e.textContent = 'بدون نت' + (Q.length ? ' – ' + Q.length + ' منتظر' : ''); }
-  else if (Q.length) { e.className = 'wait'; e.textContent = 'بيرسل ' + Q.length + '…'; }
-  else { e.className = ''; e.textContent = '✓ اتحفظ في النظام'; }
+  var e = document.getElementById('net'), ok = online && !Q.length;
+  e.className = ok ? '' : 'off'; e.title = ok ? 'تم الحفظ في النظام' : 'بانتظار الاتصال لإرسال التسجيلات';
 }
 function draw() {
   roll(); netBadge();
   document.getElementById('dt').textContent = new Intl.DateTimeFormat('ar', {timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long'}).format(new Date()) + ' – ' + now();
-  var app = document.getElementById('app'), kp = document.getElementById('kp');
-  if (!KEY) { kp.innerHTML = ''; app.innerHTML = '<div class="msg">افتح الصفحة من اللينك الوصلك من أحمد (فيهو مفتاح النظام).</div>'; return; }
+  var app = document.getElementById('app');
+  if (!KEY) { app.innerHTML = '<div class="msg">افتح الصفحة من الرابط المرسَل إليك.</div>'; return; }
   if (!BY) {
-    kp.innerHTML = '';
-    app.innerHTML = '<div class="msg"><b>مين البسجّل الحضور؟</b><br>اكتب اسمك مرة واحدة بس – بيظهر في النظام جنب كل تسجيل.<input id="by" placeholder="مثلاً تركي"><button class="btn" onclick="var v=document.getElementById(\'by\').value.trim();if(v){BY=v;ls(\'att_by\',v);draw();sync()}">حفظ</button></div>';
+    app.innerHTML = '<div class="msg"><b>من يسجّل الحضور؟</b><br>اكتب اسمك مرة واحدة فقط.<input id="by" placeholder="الاسم"><button class="btn" onclick="var v=document.getElementById(\'by\').value.trim();if(v){BY=v;ls(\'att_by\',v);draw();sync()}">حفظ</button></div>';
     return;
   }
-  if (!W.length) { kp.innerHTML = ''; app.innerHTML = '<div class="msg">' + (online ? 'جاري تحميل قائمة العمال…' : 'افتح الصفحة مرة واحدة والنت شغال عشان تنزل قائمة العمال. بعدها بتشتغل بدون نت.') + '</div>'; return; }
-  var k = {wp: 0, wt: 0, sp: 0, st: 0, E: 0, A: 0};
-  W.forEach(function (w) { var c = code(w.id); if (w.sup) { k.st++; if (c === 'P' || c === 'L') k.sp++; } else { k.wt++; if (c === 'P' || c === 'L') k.wp++; } if (c === 'E') k.E++; if (c === 'A') k.A++; });
-  kp.innerHTML = '<div><b>' + k.wp + '/' + k.wt + '</b>العمال</div><div><b>' + k.sp + '/' + k.st + '</b>المسؤولين</div><div><b>' + k.E + '</b>غياب بإذن</div><div><b>' + (now() >= ABS ? k.A : '–') + '</b>غياب</div>';
-  var q = document.getElementById('q').value.trim(), h = '';
-  function rows(list) {
-    return list.filter(function (w) { return !q || w.name.indexOf(q) >= 0; }).map(function (w) {
-      var c = code(w.id), x = DAY.s[w.id] || {};
-      return '<div class="row ' + c + '"><div class="nm" onclick="tap(\'' + w.id + '\')">' + esc(w.name) + (w.job ? '<small>' + esc(w.job) + '</small>' : '') +
-        '<div class="st">' + LAB[c] + (x.t ? ' – ' + x.t : '') + '</div></div>' +
-        '<button class="ck" onclick="tap(\'' + w.id + '\')" aria-label="حاضر">' + (c === 'P' || c === 'L' ? '✔' : '○') + '</button>' +
-        '<button class="ex" onclick="permit(\'' + w.id + '\')">غياب<br>بإذن</button></div>';
-    }).join('');
-  }
-  var sup = W.filter(function (w) { return w.sup; }), wk = W.filter(function (w) { return !w.sup; });
-  if (sup.length) h += '<h2>⭐ المسؤولين (' + sup.length + ')</h2>' + rows(sup);
-  h += '<h2>👷 العمال (' + wk.length + ')</h2>' + rows(wk);
-  var warn = SRV && SRV.today && SRV.today !== DAY.d ? '<div class="msg" style="background:#ffebee;color:#b71c1c">⚠ تاريخ التلفون (' + DAY.d + ') غير تاريخ النظام (' + SRV.today + ') – صحّح التاريخ والوقت في التلفون.</div>' : '';
-  app.innerHTML = warn + h + '<div class="ft">اضغط على الاسم أو ○ = حاضر (والضغط تاني بيلغي)<br>الأصفر = غياب بإذن • بعد 9:30 اللون بيبقى أخضر فاتح • الما اتسجّل لحدي 10:00 = غياب<br>المسجّل بواسطة: <b>' + esc(BY) + '</b> – <a href="#" onclick="if(confirm(\'تغيير الاسم؟\')){BY=\'\';ls(\'att_by\',\'\');draw()}return false">تغيير</a></div>';
+  if (!W.length) { app.innerHTML = '<div class="msg">' + (online ? 'جارٍ تحميل قائمة العمال…' : 'افتح الصفحة مرة واحدة مع الاتصال بالإنترنت لتحميل قائمة العمال، وبعدها تعمل دون إنترنت.') + '</div>'; return; }
+  var q = document.getElementById('q').value.trim();
+  var h = W.filter(function (w) { return !q || w.name.indexOf(q) >= 0; }).map(function (w) {
+    var c = code(w.id), x = DAY.s[w.id] || {};
+    return '<div class="row ' + c + '"><div class="nm" onclick="tap(\'' + w.id + '\')">' + esc(w.name) +
+      (c === 'P' && x.t ? '<div class="st">' + x.t + '</div>' : '') + '</div>' +
+      '<button class="ck" onclick="tap(\'' + w.id + '\')" aria-label="حاضر">' + (c === 'P' ? '✔' : '○') + '</button>' +
+      '<button class="ex" onclick="permit(\'' + w.id + '\')">غياب<br>بإذن</button></div>';
+  }).join('');
+  var warn = SRV && SRV.today && SRV.today !== DAY.d ? '<div class="msg" style="background:#ffebee;color:#b71c1c">تاريخ الهاتف لا يطابق تاريخ النظام. صحّح التاريخ والوقت في الهاتف.</div>' : '';
+  app.innerHTML = warn + h + '<div class="ft">المسجِّل: <a href="#" onclick="if(confirm(\'هل تريد تغيير اسم المسجِّل؟\')){BY=\'\';ls(\'att_by\',\'\');draw()}return false">' + esc(BY) + '</a></div>';
 }
 function sync() {
   if (busy || !KEY || !BY) return;
@@ -135,10 +117,10 @@ function sync() {
     .then(function (r) { return r.json(); })
     .then(function (r) {
       online = true;
-      if (!r.ok) { toast('⚠ ' + (r.error || 'خطأ')); return; }
+      if (!r.ok) { toast('⚠ ' + (r.error === 'اللينك غير صحيح' ? 'الرابط غير صحيح' : (r.error || 'حدث خطأ'))); return; }
       var ids = {}; sent.forEach(function (x) { ids[x.rid] = 1; });
       Q = Q.filter(function (x) { return !ids[x.rid]; }); ls('att_q', Q);
-      W = r.workers || []; ls('att_w', W); LATE = r.late || LATE; ABS = r.abs || ABS;
+      W = (r.workers || []).map(function (w) { return {id: w.id, name: w.name}; }); ls('att_w', W); LATE = r.late || LATE; ABS = r.abs || ABS;
       SRV = {today: r.today, at: Date.now()}; ls('att_srv', SRV);
       roll();
       if (r.today === DAY.d) { var s = {}; Object.keys(r.day || {}).forEach(function (id) { s[id] = r.day[id]; });
